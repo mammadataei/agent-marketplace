@@ -1,0 +1,149 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agentmarketplace.dev/schemas/agent-manifest/v1.json",
+  "title": "Agent Manifest Schema v1",
+  "description": "Schema for agent package manifests in the agent marketplace",
+  "type": "object",
+  "required": [
+    "manifest_version",
+    "agent",
+    "runtime",
+    "distribution",
+    "capabilities"
+  ],
+  "properties": {
+    "manifest_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Manifest schema version"
+    },
+    "agent": {
+      "type": "object",
+      "required": ["name", "version", "description", "author"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Unique agent identifier (slug)"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Semantic version"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "author": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "homepage": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["python", "typescript", "docker", "api"],
+          "description": "Runtime type"
+        },
+        "python_version": {
+          "type": "string",
+          "description": "Required Python version (when type=python)"
+        },
+        "node_version": {
+          "type": "string",
+          "description": "Required Node.js version (when type=typescript)"
+        },
+        "entrypoint": {
+          "type": "string",
+          "description": "Main entry file"
+        },
+        "dependencies_file": {
+          "type": "string",
+          "description": "Dependencies manifest file (requirements.txt, package.json)"
+        }
+      }
+    },
+    "distribution": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["package", "api"],
+          "description": "Distribution type"
+        },
+        "formats": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Package formats (when type=package)"
+        },
+        "base_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "API endpoint (when type=api)"
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ioParameter"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ioParameter"
+          }
+        }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "network:outbound",
+          "network:inbound",
+          "filesystem:read",
+          "filesystem:write",
+          "database:read",
+          "database:write"
+        ]
+      }
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["linux", "macos", "windows"]
+      }
+    }
+  },
+  "definitions": {
+    "ioParameter": {
+      "type": "object",
+      "required": ["name", "type"],
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "description": { "type": "string" },
+        "required": { "type": "boolean", "default": false }
+      }
+    }
+  }
+}
