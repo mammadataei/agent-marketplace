@@ -94,7 +94,9 @@ export function createVersion(
   if (!agent) return null;
 
   if (!isValidSemver(version)) {
-    throw new ValidationError({ version: ["Invalid version format. Expected X.Y.Z"] });
+    throw new ValidationError({
+      version: ["Invalid version format. Expected X.Y.Z"],
+    });
   }
 
   const existing = agentRepo.getAgentVersion(agentId, version);
@@ -103,7 +105,9 @@ export function createVersion(
   }
 
   if (input.distributionType === "api" && !input.baseUrl) {
-    throw new ValidationError({ baseUrl: ["Base URL is required for API-type agents"] });
+    throw new ValidationError({
+      baseUrl: ["Base URL is required for API-type agents"],
+    });
   }
 
   return agentRepo.createAgentVersion({
@@ -161,13 +165,21 @@ export function archiveVersion(agentId: string, version: string) {
   return agentRepo.updateVersionStatus(agentId, version, "archived");
 }
 
-export function updateChangelog(agentId: string, version: string, changelog: string) {
+export function updateChangelog(
+  agentId: string,
+  version: string,
+  changelog: string,
+) {
   const existing = agentRepo.getAgentVersion(agentId, version);
   if (!existing) return null;
   return agentRepo.updateAgentVersion(agentId, version, { changelog });
 }
 
-export function updateEndpoint(agentId: string, version: string, baseUrl: string) {
+export function updateEndpoint(
+  agentId: string,
+  version: string,
+  baseUrl: string,
+) {
   const existing = agentRepo.getAgentVersion(agentId, version);
   if (!existing) return null;
 
@@ -182,7 +194,11 @@ export function updateEndpoint(agentId: string, version: string, baseUrl: string
   return agentRepo.updateAgentVersion(agentId, version, { baseUrl });
 }
 
-export function updateVersionStatus(agentId: string, version: string, status: string) {
+export function updateVersionStatus(
+  agentId: string,
+  version: string,
+  status: string,
+) {
   const existing = agentRepo.getAgentVersion(agentId, version);
   if (!existing) return null;
 

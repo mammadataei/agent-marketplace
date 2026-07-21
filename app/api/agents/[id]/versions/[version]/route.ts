@@ -51,7 +51,10 @@ export async function PUT(request: NextRequest, ctx: RouteContext) {
       return Response.json(result);
     }
 
-    return Response.json({ error: "No valid fields to update" }, { status: 400 });
+    return Response.json(
+      { error: "No valid fields to update" },
+      { status: 400 },
+    );
   } catch (error) {
     if (error instanceof Error) {
       return Response.json({ error: error.message }, { status: 500 });

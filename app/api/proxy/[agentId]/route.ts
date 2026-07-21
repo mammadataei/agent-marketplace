@@ -28,10 +28,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
 }
 
-export async function GET(
-  _request: NextRequest,
-  ctx: RouteContext,
-) {
+export async function GET(_request: NextRequest, ctx: RouteContext) {
   try {
     const { agentId } = await ctx.params;
     const latestVersion = agentService.getLatestPublishedVersion(agentId);
@@ -94,7 +91,10 @@ async function proxyRequest(request: NextRequest, baseUrl: string) {
     );
     if (contentLength > MAX_RESPONSE_SIZE) {
       return Response.json(
-        { error: "Response from developer API exceeds maximum allowed size (10MB)" },
+        {
+          error:
+            "Response from developer API exceeds maximum allowed size (10MB)",
+        },
         { status: 502 },
       );
     }
@@ -102,7 +102,10 @@ async function proxyRequest(request: NextRequest, baseUrl: string) {
     const responseData = await response.arrayBuffer();
     if (responseData.byteLength > MAX_RESPONSE_SIZE) {
       return Response.json(
-        { error: "Response from developer API exceeds maximum allowed size (10MB)" },
+        {
+          error:
+            "Response from developer API exceeds maximum allowed size (10MB)",
+        },
         { status: 502 },
       );
     }
@@ -110,13 +113,17 @@ async function proxyRequest(request: NextRequest, baseUrl: string) {
     return new Response(responseData, {
       status: response.status,
       headers: {
-        "Content-Type": response.headers.get("content-type") || "application/json",
+        "Content-Type":
+          response.headers.get("content-type") || "application/json",
       },
     });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
       return Response.json(
-        { error: "Gateway timeout. Developer API did not respond within 30 seconds." },
+        {
+          error:
+            "Gateway timeout. Developer API did not respond within 30 seconds.",
+        },
         { status: 504 },
       );
     }

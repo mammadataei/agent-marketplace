@@ -3,6 +3,7 @@ import * as agentService from "@/server/services/agents";
 import { extractManifestFromZip } from "@/server/lib/manifest-extractor";
 import { validateManifest } from "@/server/lib/manifest-validator";
 import { artifactStorage, computeSha256 } from "@/server/lib/storage";
+import { runSecurityScan } from "@/server/lib/security";
 
 type RouteContext = { params: Promise<{ id: string; version: string }> };
 
@@ -37,7 +38,12 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       manifestResult = await extractManifestFromZip(zipBuffer);
     } catch (error) {
       return Response.json(
-        { error: error instanceof Error ? error.message : "Failed to extract manifest" },
+        {
+          error:
+            error instanceof Error
+              ? error.message
+              : "Failed to extract manifest",
+        },
         { status: 400 },
       );
     }
@@ -81,6 +87,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     if (!result) {
       return Response.json({ error: "Version not found" }, { status: 404 });
     }
+
+    runSecurityScan(result.id, id, manifestResult.manifest, zipBuffer).catch(
+      (err) => console.error("Security scan failed:", err),
+    );
 
     return Response.json(result);
   } catch (error) {

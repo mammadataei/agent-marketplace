@@ -15,10 +15,12 @@
     "db:drop": "drizzle-kit drop"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^4.0.17",
     "@base-ui/react": "^1.6.0",
     "@tanstack/react-form": "^1.33.2",
     "@tanstack/zod-form-adapter": "^0.42.1",
     "@zip.js/zip.js": "^2.8.33",
+    "ai": "^7.0.34",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "better-sqlite3": "^13.0.1",

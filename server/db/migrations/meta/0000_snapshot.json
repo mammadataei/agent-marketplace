@@ -104,10 +104,7 @@
       "indexes": {
         "agent_versions_agent_id_version_unique": {
           "name": "agent_versions_agent_id_version_unique",
-          "columns": [
-            "agent_id",
-            "version"
-          ],
+          "columns": ["agent_id", "version"],
           "isUnique": true
         }
       },
@@ -116,12 +113,8 @@
           "name": "agent_versions_agent_id_agents_id_fk",
           "tableFrom": "agent_versions",
           "tableTo": "agents",
-          "columnsFrom": [
-            "agent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["agent_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -251,9 +244,7 @@
       "indexes": {
         "agents_name_unique": {
           "name": "agents_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },

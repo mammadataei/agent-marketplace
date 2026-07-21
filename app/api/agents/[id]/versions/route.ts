@@ -4,6 +4,7 @@ import { extractManifestFromZip } from "@/server/lib/manifest-extractor";
 import { validateManifest } from "@/server/lib/manifest-validator";
 import { artifactStorage, computeSha256 } from "@/server/lib/storage";
 import { validateUrl } from "@/server/lib/url-validator";
+import { runSecurityScan } from "@/server/lib/security";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -49,7 +50,10 @@ async function handlePackageUpload(request: NextRequest, agentId: string) {
     manifestResult = await extractManifestFromZip(zipBuffer);
   } catch (error) {
     return Response.json(
-      { error: error instanceof Error ? error.message : "Failed to extract manifest" },
+      {
+        error:
+          error instanceof Error ? error.message : "Failed to extract manifest",
+      },
       { status: 400 },
     );
   }
@@ -88,6 +92,15 @@ async function handlePackageUpload(request: NextRequest, agentId: string) {
     artifactSize: zipBuffer.length,
     artifactHash: computeSha256(zipBuffer),
   });
+
+  if (versionRecord) {
+    runSecurityScan(
+      versionRecord.id,
+      agentId,
+      manifestResult.manifest,
+      zipBuffer,
+    ).catch((err) => console.error("Security scan failed:", err));
+  }
 
   return Response.json(versionRecord, { status: 201 });
 }

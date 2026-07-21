@@ -11,7 +11,10 @@ const PRIVATE_IP_PATTERNS = [
   /^\[::1\]$/,
 ];
 
-export function validateUrl(urlString: string): { valid: boolean; error?: string } {
+export function validateUrl(urlString: string): {
+  valid: boolean;
+  error?: string;
+} {
   try {
     const url = new URL(urlString);
 
@@ -31,6 +34,9 @@ export function validateUrl(urlString: string): { valid: boolean; error?: string
 
     return { valid: true };
   } catch {
-    return { valid: false, error: "Invalid URL format. Must be a valid HTTP or HTTPS URL." };
+    return {
+      valid: false,
+      error: "Invalid URL format. Must be a valid HTTP or HTTPS URL.",
+    };
   }
 }

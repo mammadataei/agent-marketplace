@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "../db";
-import { agents, agentVersions } from "../db/schema";
+import { agents, agentVersions, scanReports } from "../db/schema";
 
 export type NewAgent = typeof agents.$inferInsert;
 export type Agent = typeof agents.$inferSelect;
@@ -72,7 +72,10 @@ export function getAgentVersion(
     .select()
     .from(agentVersions)
     .where(
-      and(eq(agentVersions.agentId, agentId), eq(agentVersions.version, version)),
+      and(
+        eq(agentVersions.agentId, agentId),
+        eq(agentVersions.version, version),
+      ),
     )
     .get();
 }
@@ -94,7 +97,10 @@ export function updateAgentVersion(
     .update(agentVersions)
     .set(data)
     .where(
-      and(eq(agentVersions.agentId, agentId), eq(agentVersions.version, version)),
+      and(
+        eq(agentVersions.agentId, agentId),
+        eq(agentVersions.version, version),
+      ),
     )
     .returning()
     .get();
@@ -113,7 +119,10 @@ export function updateVersionStatus(
     .update(agentVersions)
     .set(updateData)
     .where(
-      and(eq(agentVersions.agentId, agentId), eq(agentVersions.version, version)),
+      and(
+        eq(agentVersions.agentId, agentId),
+        eq(agentVersions.version, version),
+      ),
     )
     .returning()
     .get();
@@ -141,15 +150,46 @@ export function getLatestPublishedVersion(
     })[0];
 }
 
-export function deleteAgentVersion(
-  agentId: string,
-  version: string,
-): boolean {
+export function deleteAgentVersion(agentId: string, version: string): boolean {
   const result = db
     .delete(agentVersions)
     .where(
-      and(eq(agentVersions.agentId, agentId), eq(agentVersions.version, version)),
+      and(
+        eq(agentVersions.agentId, agentId),
+        eq(agentVersions.version, version),
+      ),
     )
     .run();
   return result.changes > 0;
+}
+
+export function getAgentVersionById(
+  versionId: string,
+): AgentVersion | undefined {
+  return db
+    .select()
+    .from(agentVersions)
+    .where(eq(agentVersions.id, versionId))
+    .get();
+}
+
+export type NewScanReport = typeof scanReports.$inferInsert;
+export type ScanReport = typeof scanReports.$inferSelect;
+
+export function createScanReport(data: NewScanReport): ScanReport {
+  return db.insert(scanReports).values(data).returning().get();
+}
+
+export function getLatestScanReportByVersion(
+  versionId: string,
+): ScanReport | undefined {
+  return db
+    .select()
+    .from(scanReports)
+    .where(eq(scanReports.versionId, versionId))
+    .all()
+    .sort(
+      (a, b) =>
+        new Date(b.scannedAt).getTime() - new Date(a.scannedAt).getTime(),
+    )[0];
 }

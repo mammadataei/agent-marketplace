@@ -46,3 +46,19 @@ export const agentVersions = sqliteTable(
   },
   (t) => [unique().on(t.agentId, t.version)],
 );
+
+export const scanReports = sqliteTable("scan_reports", {
+  id: text("id").primaryKey(),
+  versionId: text("version_id")
+    .notNull()
+    .references(() => agentVersions.id),
+  status: text("status").notNull(),
+  phase1Status: text("phase1_status"),
+  phase2Status: text("phase2_status"),
+  findingsJson: text("findings_json"),
+  summary: text("summary"),
+  scannedAt: text("scanned_at")
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  duration: integer("duration"),
+});

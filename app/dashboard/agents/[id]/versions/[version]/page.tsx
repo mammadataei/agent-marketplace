@@ -28,10 +28,7 @@ export default async function VersionDetailPage({ params }: PageProps) {
             Agents
           </Link>
           <span>/</span>
-          <Link
-            href={`/dashboard/agents/${id}`}
-            className="hover:underline"
-          >
+          <Link href={`/dashboard/agents/${id}`} className="hover:underline">
             {agent.displayName}
           </Link>
           <span>/</span>
@@ -113,7 +110,10 @@ export default async function VersionDetailPage({ params }: PageProps) {
                 <div className="pt-2">
                   <a
                     href={`/api/agents/${id}/versions/${version}/download`}
-                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                    })}
                   >
                     Download Package
                   </a>
