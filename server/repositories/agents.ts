@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "../db";
 import { agents, agentVersions } from "../db/schema";
 
@@ -58,15 +58,98 @@ export function archiveAgent(id: string): Agent | undefined {
 }
 
 export type NewAgentVersion = typeof agentVersions.$inferInsert;
+export type AgentVersion = typeof agentVersions.$inferSelect;
 
-export function createAgentVersion(data: NewAgentVersion) {
+export function createAgentVersion(data: NewAgentVersion): AgentVersion {
   return db.insert(agentVersions).values(data).returning().get();
 }
 
-export function listAgentVersions(agentId: string) {
+export function getAgentVersion(
+  agentId: string,
+  version: string,
+): AgentVersion | undefined {
+  return db
+    .select()
+    .from(agentVersions)
+    .where(
+      and(eq(agentVersions.agentId, agentId), eq(agentVersions.version, version)),
+    )
+    .get();
+}
+
+export function listAgentVersions(agentId: string): AgentVersion[] {
   return db
     .select()
     .from(agentVersions)
     .where(eq(agentVersions.agentId, agentId))
     .all();
+}
+
+export function updateAgentVersion(
+  agentId: string,
+  version: string,
+  data: Partial<NewAgentVersion>,
+): AgentVersion | undefined {
+  return db
+    .update(agentVersions)
+    .set(data)
+    .where(
+      and(eq(agentVersions.agentId, agentId), eq(agentVersions.version, version)),
+    )
+    .returning()
+    .get();
+}
+
+export function updateVersionStatus(
+  agentId: string,
+  version: string,
+  status: string,
+): AgentVersion | undefined {
+  const updateData: Record<string, unknown> = { status };
+  if (status === "published") {
+    updateData.publishedAt = new Date().toISOString();
+  }
+  return db
+    .update(agentVersions)
+    .set(updateData)
+    .where(
+      and(eq(agentVersions.agentId, agentId), eq(agentVersions.version, version)),
+    )
+    .returning()
+    .get();
+}
+
+export function getLatestPublishedVersion(
+  agentId: string,
+): AgentVersion | undefined {
+  return db
+    .select()
+    .from(agentVersions)
+    .where(
+      and(
+        eq(agentVersions.agentId, agentId),
+        eq(agentVersions.status, "published"),
+      ),
+    )
+    .all()
+    .sort((a, b) => {
+      const [aMaj, aMin, aPat] = a.version.split(".").map(Number);
+      const [bMaj, bMin, bPat] = b.version.split(".").map(Number);
+      if (aMaj !== bMaj) return bMaj - aMaj;
+      if (aMin !== bMin) return bMin - aMin;
+      return bPat - aPat;
+    })[0];
+}
+
+export function deleteAgentVersion(
+  agentId: string,
+  version: string,
+): boolean {
+  const result = db
+    .delete(agentVersions)
+    .where(
+      and(eq(agentVersions.agentId, agentId), eq(agentVersions.version, version)),
+    )
+    .run();
+  return result.changes > 0;
 }

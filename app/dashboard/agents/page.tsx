@@ -38,8 +38,10 @@ export default function AgentsPage() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Latest Version</TableHead>
                 <TableHead>Pricing</TableHead>
                 <TableHead>Created</TableHead>
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -66,9 +68,20 @@ export default function AgentsPage() {
                       {agent.status}
                     </span>
                   </TableCell>
+                  <TableCell className="font-mono text-sm">
+                    {agent.latestVersion ? `v${agent.latestVersion}` : "—"}
+                  </TableCell>
                   <TableCell>{agent.pricingModel}</TableCell>
                   <TableCell className="text-zinc-500">
                     {new Date(agent.createdAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    <Link
+                      href={`/dashboard/agents/${agent.id}/versions`}
+                      className="text-sm text-blue-600 hover:underline"
+                    >
+                      Versions
+                    </Link>
                   </TableCell>
                 </TableRow>
               ))}

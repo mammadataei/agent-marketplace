@@ -31,8 +31,15 @@ export const agentVersions = sqliteTable(
       .notNull()
       .references(() => agents.id),
     version: text("version").notNull(),
+    status: text("status").notNull().default("uploaded"),
     changelog: text("changelog"),
     manifestJson: text("manifest_json"),
+    artifactUrl: text("artifact_url"),
+    artifactSize: integer("artifact_size"),
+    artifactHash: text("artifact_hash"),
+    distributionType: text("distribution_type").notNull().default("package"),
+    baseUrl: text("base_url"),
+    publishedAt: text("published_at"),
     createdAt: text("created_at")
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
