@@ -1,7 +1,8 @@
 "use client";
 
-import { use, useState, useRef } from "react";
+import { FileArchive, Globe, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { use, useRef, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -113,66 +114,110 @@ export default function NewVersionPage({ params }: PageProps) {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Create New Version</h1>
-        <p className="text-zinc-500 text-sm mt-1">
-          Upload a package ZIP or register an API endpoint
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Create New Version
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Upload a package ZIP or register an API endpoint.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-3">
           <Label>Distribution Type</Label>
-          <div className="flex gap-4">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="distributionType"
-                value="package"
-                checked={distributionType === "package"}
-                onChange={() => setDistributionType("package")}
-                className="accent-blue-600"
-              />
-              <span>Package (upload ZIP)</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="distributionType"
-                value="api"
-                checked={distributionType === "api"}
-                onChange={() => setDistributionType("api")}
-                className="accent-blue-600"
-              />
-              <span>API (register endpoint)</span>
-            </label>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setDistributionType("package")}
+              className={`flex items-center gap-3 rounded-lg border p-4 text-left transition-colors ${
+                distributionType === "package"
+                  ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                  : "border-border/60 hover:border-border hover:bg-muted/40"
+              }`}
+            >
+              <div
+                className={`flex size-9 items-center justify-center rounded-md ${
+                  distributionType === "package"
+                    ? "bg-primary/10 text-primary"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                <FileArchive className="size-4.5" />
+              </div>
+              <div>
+                <div className="text-sm font-medium">Package</div>
+                <div className="text-xs text-muted-foreground">
+                  Upload ZIP file
+                </div>
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDistributionType("api")}
+              className={`flex items-center gap-3 rounded-lg border p-4 text-left transition-colors ${
+                distributionType === "api"
+                  ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                  : "border-border/60 hover:border-border hover:bg-muted/40"
+              }`}
+            >
+              <div
+                className={`flex size-9 items-center justify-center rounded-md ${
+                  distributionType === "api"
+                    ? "bg-primary/10 text-primary"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                <Globe className="size-4.5" />
+              </div>
+              <div>
+                <div className="text-sm font-medium">API</div>
+                <div className="text-xs text-muted-foreground">
+                  Register endpoint
+                </div>
+              </div>
+            </button>
           </div>
         </div>
 
         {distributionType === "package" ? (
           <div className="space-y-2">
             <Label htmlFor="file">Agent Package (ZIP)</Label>
-            <div
-              className="border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:border-zinc-400 transition-colors"
+            <button
+              type="button"
+              className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/60 bg-muted/20 p-10 text-center transition-colors hover:border-border hover:bg-muted/40 cursor-pointer w-full"
               onClick={() => fileInputRef.current?.click()}
             >
               {file ? (
-                <div>
-                  <p className="font-medium">{file.name}</p>
-                  <p className="text-sm text-zinc-500">
-                    {(file.size / 1024 / 1024).toFixed(2)} MB
-                  </p>
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+                    <FileArchive className="size-5" />
+                  </div>
+                  <div className="text-left">
+                    <p className="text-sm font-medium">{file.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {(file.size / 1024 / 1024).toFixed(2)} MB
+                    </p>
+                  </div>
                 </div>
               ) : (
-                <div>
-                  <p className="text-zinc-500">
-                    Drop ZIP file here or click to browse
+                <>
+                  <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-muted">
+                    <Upload className="size-5 text-muted-foreground" />
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Drop ZIP file here or{" "}
+                    <span className="font-medium text-foreground">
+                      click to browse
+                    </span>
                   </p>
-                  <p className="text-xs text-zinc-400 mt-1">Max 100MB</p>
-                </div>
+                  <p className="mt-1 text-xs text-muted-foreground/70">
+                    Max 100MB
+                  </p>
+                </>
               )}
-            </div>
+            </button>
             <input
               ref={fileInputRef}
               type="file"
@@ -180,8 +225,8 @@ export default function NewVersionPage({ params }: PageProps) {
               className="hidden"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
             />
-            <p className="text-xs text-zinc-500">
-              ZIP must contain manifest.json or agent.yaml at the root
+            <p className="text-xs text-muted-foreground">
+              ZIP must contain manifest.json or agent.yaml at the root.
             </p>
           </div>
         ) : (
@@ -194,7 +239,7 @@ export default function NewVersionPage({ params }: PageProps) {
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
             />
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted-foreground">
               Include version in URL (e.g., /v1.0.0/). Private network URLs are
               blocked.
             </p>
@@ -213,27 +258,35 @@ export default function NewVersionPage({ params }: PageProps) {
         </div>
 
         {error && (
-          <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
+          <div className="rounded-lg bg-rose-50 border border-rose-200 p-3 text-sm text-rose-700">
             {error}
           </div>
         )}
 
-        <div className="flex gap-3">
+        <div className="flex gap-3 pt-2">
           <button
             type="submit"
             disabled={uploading}
-            className={buttonVariants()}
+            className={buttonVariants({ size: "sm" })}
           >
-            {uploading
-              ? "Processing..."
-              : distributionType === "package"
-                ? "Upload & Create Version"
-                : "Register Endpoint"}
+            {uploading ? (
+              "Processing..."
+            ) : distributionType === "package" ? (
+              <>
+                <Upload className="size-4" />
+                Upload & Create Version
+              </>
+            ) : (
+              <>
+                <Globe className="size-4" />
+                Register Endpoint
+              </>
+            )}
           </button>
           <button
             type="button"
             onClick={() => router.back()}
-            className={buttonVariants({ variant: "outline" })}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             Cancel
           </button>

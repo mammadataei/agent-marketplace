@@ -24,7 +24,12 @@ export default function NewAgentPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-bold mb-6">Create Agent</h1>
+      <h1 className="text-2xl font-semibold tracking-tight mb-1">
+        Create Agent
+      </h1>
+      <p className="text-sm text-muted-foreground mb-6">
+        Set up a new AI agent for distribution.
+      </p>
       <AgentForm onSubmit={handleSubmit} submitLabel="Create Agent" />
     </div>
   );
